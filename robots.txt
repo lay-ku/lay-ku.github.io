@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lay-ku.github.io/sitemap.xml
+Sitemap: https://lay-ku.github.io/nomu-calc/sitemap.xml

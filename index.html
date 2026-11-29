@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사장님 노무 계산기 | 퇴직금 · 월급 실수령액 2026</title>
+<meta name="description" content="소규모 사업장 대표와 총무 담당자를 위한 무료 노무 계산기. 2026년 기준 퇴직금과 월급 실수령액을 브라우저에서 바로 계산합니다.">
+<link rel="canonical" href="https://lay-ku.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://lay-ku.github.io/">
+<meta property="og:title" content="사장님 노무 계산기">
+<meta property="og:description" content="2026년 기준 퇴직금과 월급 실수령액 계산. 입력값은 기기 밖으로 나가지 않습니다.">
+<meta name="robots" content="index,follow">
+<!-- 검색엔진 소유 확인 태그 자리 (넣은 뒤 지우면 확인이 풀림) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --desk:#E6ECF1; --paper:#FFFFFF; --ink:#1C2B45; --muted:#56637A; --rule:#B4C1D0; --focus:#2F5FA8;
+  --serif:"Gowun Batang", "Batang", serif;
+  --sans:"IBM Plex Sans KR", "Malgun Gothic", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{--desk:#121A27; --paper:#1B2536; --ink:#E7ECF3; --muted:#A3B0C3; --rule:#45546B; --focus:#86A9E8}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.65 var(--sans);word-break:keep-all}
+main{max-width:720px;margin:0 auto;padding:48px 16px 40px}
+h1{font:700 clamp(28px,5vw,42px)/1.25 var(--serif);margin:0 0 12px;letter-spacing:-.01em}
+.lede{margin:0 0 28px;color:var(--muted)}
+.sheet{background:var(--paper);border:1px solid var(--rule);padding:8px 24px 24px}
+dl{margin:0}
+dt{font:700 19px/1.4 var(--serif);padding-top:18px}
+dd{margin:4px 0 0;padding-bottom:16px;border-bottom:1px dotted var(--rule);color:var(--muted)}
+.btn{display:inline-block;margin-top:20px;background:var(--ink);color:var(--paper);text-decoration:none;font:600 16px/1 var(--sans);
+  padding:15px 22px;border-radius:4px}
+.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.note{font-size:13.5px;color:var(--muted);margin:20px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>사장님 노무 계산기</h1>
+  <p class="lede">직원 5~50명 사업장의 대표와 총무 담당자를 위한 무료 계산 도구입니다.</p>
+  <div class="sheet">
+    <dl>
+      <dt>퇴직금 계산</dt>
+      <dd>평균임금으로 퇴직금을 구하고, 퇴직소득세를 뺀 실제 받는 금액까지 보여 줍니다.</dd>
+      <dt>월급 실수령액 계산</dt>
+      <dd>2026년 4대보험료와 국세청 간이세액표 소득세를 반영합니다.</dd>
+    </dl>
+    <a class="btn" href="/nomu-calc/">계산기 열기</a>
+  </div>
+  <p class="note">입력한 값은 서버로 보내지 않습니다. 계산 도구일 뿐 법률·세무 자문이 아닙니다.</p>
+</main>
+</body>
+</html>
