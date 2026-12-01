@@ -130,6 +130,25 @@
   .w-tip .tip-label{font-size:9.5px;font-weight:900;letter-spacing:.14em;color:var(--volt);padding-top:2px;flex:0 0 auto;}
   .w-tip span:last-child{font-size:13px;line-height:1.5;color:#b7c0d0;font-weight:600;}
 
+  /* pose guide */
+  .pose-card{display:flex;flex-direction:column;gap:6px;margin-top:4px;width:100%;text-align:left;}
+  .pose-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:9.5px;font-weight:900;letter-spacing:.14em;color:var(--dim2);padding:0 2px;}
+  .pose-head .pose-zoom{font-size:10.5px;font-weight:900;letter-spacing:0;color:var(--volt);}
+  .pose-shots{display:grid;grid-template-columns:1fr;gap:6px;}
+  .pose-shots.two{grid-template-columns:1fr 1fr;}
+  .pose-shot{
+    position:relative;background:#fff;border-radius:12px;overflow:hidden;
+    height:clamp(96px,19vh,168px);display:block;
+    box-shadow:0 12px 26px -20px #000, inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  .pose-shots.two .pose-shot{height:clamp(72px,11.6vh,104px);}
+  .pose-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;padding:5px;}
+  .pose-shot .ps-cap{
+    position:absolute;left:5px;bottom:5px;font-size:9px;font-weight:900;letter-spacing:-.01em;
+    color:var(--volt-ink);background:rgba(214,255,63,.94);padding:2.5px 6px;border-radius:6px;
+    box-shadow:0 2px 8px rgba(0,0,0,.25);
+  }
+
   .wactions{display:flex;flex-direction:column;gap:10px;}
   .btn-set{
     width:100%;height:82px;border-radius:20px;font-size:19px;font-weight:900;letter-spacing:-.01em;
@@ -289,8 +308,42 @@
     .rest-inner{padding-top:calc(var(--safet) + 30px);}
     .ring-wrap{width:300px;}
   }
+  /* pose zoom modal */
+  .pose-modal{
+    position:fixed;inset:0;z-index:86;display:flex;flex-direction:column;
+    background:rgba(5,7,11,.97);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    opacity:0;pointer-events:none;transition:opacity .2s ease;
+  }
+  .pose-modal.on{opacity:1;pointer-events:auto;}
+  .pm-inner{
+    flex:1;min-height:0;width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px;
+    padding:calc(var(--safet) + 16px) 16px calc(var(--safeb) + 16px);
+  }
+  .pm-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+  .pm-eyebrow{font-size:9.5px;font-weight:900;letter-spacing:.16em;color:var(--volt);}
+  .pm-name{font-size:19px;font-weight:900;letter-spacing:-.02em;margin-top:4px;line-height:1.2;}
+  .pm-close{
+    flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.12);display:grid;place-items:center;font-size:15px;color:#dfe6f2;
+  }
+  .pm-close:active{background:rgba(255,255,255,.14);}
+  .pm-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;}
+  .pm-shot{flex:0 1 auto;min-height:0;max-height:100%;display:flex;align-items:center;justify-content:center;position:relative;}
+  .pm-shot img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;border-radius:16px;background:#fff;}
+  .pm-cap{
+    position:absolute;left:10px;top:10px;font-size:10px;font-weight:900;color:var(--volt-ink);
+    background:rgba(214,255,63,.94);padding:3px 8px;border-radius:7px;
+  }
+  .pm-tip{font-size:12.5px;line-height:1.5;font-weight:700;color:#a9b4c7;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:11px 13px;}
+  .pm-tip b{color:var(--volt);font-weight:900;}
+
+  @media (max-height:700px){
+    .pose-shot{height:clamp(80px,14.5vh,112px);}
+    .pose-shots.two .pose-shot{height:clamp(66px,10vh,92px);}
+  }
   @media (max-height:640px){
     .w-tip{display:none;}
+    .pose-card{display:none;}
     .btn-start{padding:15px;}
     .ring-wrap{width:min(58vw,220px);}
   }
@@ -349,6 +402,11 @@
     </div>
     <div class="w-reps" id="wReps">실패 지점까지</div>
     <div class="w-tip"><span class="tip-label">TIP</span><span id="wTip">어깨를 귀에서 멀리 내리고 가슴을 바에 붙이기</span></div>
+
+    <button id="poseCard" class="pose-card" aria-label="자세 가이드 크게 보기">
+      <span class="pose-head"><span>자세 가이드</span><span class="pose-zoom">크게 보기 ⤢</span></span>
+      <span class="pose-shots" id="poseShots"></span>
+    </button>
   </div>
 
   <div class="wactions">
@@ -471,6 +529,21 @@
   </div>
 </div>
 
+<!-- ================= POSE ZOOM ================= -->
+<div id="poseModal" class="pose-modal" aria-hidden="true">
+  <div class="pm-inner">
+    <div class="pm-top">
+      <div>
+        <div class="pm-eyebrow">자세 가이드</div>
+        <div class="pm-name" id="pmName">와이드 풀업</div>
+      </div>
+      <button id="pmClose" class="pm-close" aria-label="자세 가이드 닫기">✕</button>
+    </div>
+    <div class="pm-body" id="pmBody"></div>
+    <div class="pm-tip" id="pmTip"><b>TIP</b> 어깨를 귀에서 멀리 내리고 가슴을 바에 붙인다는 느낌으로</div>
+  </div>
+</div>
+
 <div id="toast" role="status"></div>
 
 <script>
@@ -492,6 +565,20 @@
     { id: 'ab', name: 'AB 슬라이드 + 클럽벨 6kg 밀', tag: '코어 · 전완', reps: '10~15회', tip: '허리가 꺾이지 않게 배에 힘, 클럽벨은 끝까지 천천히 밀기', sets: 3, rest: 60 }
   ];
   var RESTS = [60, 90, 120];
+
+  /* ---------------- pose guide images ---------------- */
+  var POSE = {
+    pullup: [{ src: 'images/pullup.jpg', cap: '' }],
+    row: [{ src: 'images/one-arm-row.jpg', cap: '' }],
+    pushup: [{ src: 'images/decline-pushup.jpg', cap: '' }],
+    press: [{ src: 'images/shoulder-press.jpg', cap: '' }],
+    lateral: [{ src: 'images/lateral-raise.jpg', cap: '' }],
+    ab: [
+      { src: 'images/ab-slide.jpg', cap: 'AB 슬라이드' },
+      { src: 'images/clubbell-mill.jpg', cap: '클럽벨 6kg 밀' }
+    ]
+  };
+  var poseShown = '';
 
   /* ---------------- helpers ---------------- */
   function $(id) { return document.getElementById(id); }
@@ -763,6 +850,7 @@
     $('wSetTotal').textContent = String(ex.sets);
     $('wReps').textContent = ex.reps;
     $('wTip').textContent = ex.tip;
+    renderPose(ex);
     updateProgressUI();
     $('wElapsed').textContent = '⏱ ' + fmt((Date.now() - st.startedAt) / 1000);
 
@@ -774,6 +862,44 @@
     if (!st) return;
     $('wProgressTxt').textContent = (st.ex + 1) + '/' + st.routine.length + ' 종목 · ' + st.totalDone + '/' + st.totalSets + ' 세트';
     $('wBar').style.width = Math.round((st.totalDone / st.totalSets) * 100) + '%';
+  }
+
+  /* ---------------- pose guide ---------------- */
+  function renderPose(ex) {
+    var shots = POSE[ex.id];
+    var card = $('poseCard');
+    if (!shots || !shots.length) { card.hidden = true; poseShown = ''; return; }
+    card.hidden = false;
+    if (poseShown === ex.id) return;
+    poseShown = ex.id;
+    $('poseShots').className = 'pose-shots' + (shots.length > 1 ? ' two' : '');
+    $('poseShots').innerHTML = shots.map(function (s) {
+      return '<span class="pose-shot"><img src="' + s.src + '" alt="' + esc(ex.name) + ' 자세 가이드" decoding="async" />' +
+        (s.cap ? '<span class="ps-cap">' + esc(s.cap) + '</span>' : '') +
+      '</span>';
+    }).join('');
+  }
+
+  function openPose() {
+    if (!st || !st.active) return;
+    var ex = st.routine[st.ex];
+    var shots = POSE[ex.id];
+    if (!shots || !shots.length) return;
+    $('pmName').textContent = ex.name;
+    $('pmTip').innerHTML = '<b>TIP</b> ' + esc(ex.tip);
+    $('pmBody').innerHTML = shots.map(function (s) {
+      return '<div class="pm-shot"><img src="' + s.src + '" alt="' + esc(ex.name) + ' 자세 가이드" decoding="async" />' +
+        (s.cap ? '<span class="pm-cap">' + esc(s.cap) + '</span>' : '') +
+      '</div>';
+    }).join('');
+    openWrap($('poseModal'));
+    playClick();
+  }
+
+  function preloadPose() {
+    Object.keys(POSE).forEach(function (k) {
+      POSE[k].forEach(function (s) { var img = new Image(); img.src = s.src; });
+    });
   }
 
   function findNextExercises(from) {
@@ -977,6 +1103,8 @@
   function goHome() {
     stopTick();
     st = null;
+    poseShown = '';
+    closeWrap($('poseModal'));
     releaseWakeLock();
     showScreen('scrHome');
     renderHome();
@@ -1037,6 +1165,11 @@
   });
 
   $('btnSetDone').addEventListener('click', function () { completeSet(); });
+  $('poseCard').addEventListener('click', openPose);
+  $('pmClose').addEventListener('click', function () { closeWrap($('poseModal')); });
+  $('poseModal').addEventListener('click', function (ev) {
+    if (ev.target === $('poseModal') || ev.target.classList.contains('pm-body') || ev.target.classList.contains('pm-inner')) closeWrap($('poseModal'));
+  });
   $('btnSkipEx').addEventListener('click', function () { skipExercise(); });
   $('btnJump').addEventListener('click', function () { openJump(); });
   $('btnEnd').addEventListener('click', function () {
@@ -1132,6 +1265,7 @@
   /* ---------------- init ---------------- */
   renderMute();
   renderHome();
+  preloadPose();
   document.title = '상체 홈트 타이머';
 })();
 </script>
