@@ -801,6 +801,7 @@
 
   function startWorkout() {
     ensureAudio();
+    preloadPose();
     st = {
       routine: routine.map(function (e) { return { id: e.id, name: e.name, tag: e.tag, reps: e.reps, tip: e.tip, sets: e.sets, rest: e.rest }; }),
       progress: routine.map(function () { return 0; }),
@@ -1264,7 +1265,6 @@
   /* ---------------- init ---------------- */
   renderMute();
   renderHome();
-  preloadPose();
   document.title = '상체 홈트 타이머';
 })();
 </script>
