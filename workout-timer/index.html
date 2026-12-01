@@ -1167,9 +1167,8 @@
   $('btnSetDone').addEventListener('click', function () { completeSet(); });
   $('poseCard').addEventListener('click', openPose);
   $('pmClose').addEventListener('click', function () { closeWrap($('poseModal')); });
-  $('poseModal').addEventListener('click', function (ev) {
-    if (ev.target === $('poseModal') || ev.target.classList.contains('pm-body') || ev.target.classList.contains('pm-inner')) closeWrap($('poseModal'));
-  });
+  // lightbox: tapping anywhere in the overlay dismisses it
+  $('poseModal').addEventListener('click', function () { closeWrap($('poseModal')); });
   $('btnSkipEx').addEventListener('click', function () { skipExercise(); });
   $('btnJump').addEventListener('click', function () { openJump(); });
   $('btnEnd').addEventListener('click', function () {
