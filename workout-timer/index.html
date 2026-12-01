@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#0a0b0e" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="상체 홈트" />
+<title>상체 홈트 타이머</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%AA%3C/text%3E%3C/svg%3E" />
+<style>
+  :root{
+    --bg:#0a0b0e;
+    --card:#151922;
+    --card2:#1c212c;
+    --line:#262c3a;
+    --txt:#f3f5f9;
+    --dim:#9aa3b4;
+    --dim2:#6d7686;
+    --volt:#d6ff3f;
+    --volt-ink:#12160a;
+    --sky:#6ee7ff;
+    --gold:#ffd166;
+    --danger:#ff7b7b;
+    --safet:env(safe-area-inset-top, 0px);
+    --safeb:env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{background:var(--bg);}
+  body{
+    margin:0;
+    min-height:100dvh;
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;
+    word-break:keep-all;
+    overflow-wrap:break-word;
+    line-break:strict;
+    background:
+      radial-gradient(900px 520px at 50% -12%, rgba(214,255,63,.13), transparent 62%),
+      radial-gradient(760px 480px at 108% 6%, rgba(110,231,255,.07), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  body.insession{overflow:hidden;height:100dvh;}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation;}
+  h1,h2,h3,p{margin:0;}
+  .screen{display:none;flex-direction:column;}
+  .screen.active{display:flex;}
+
+  /* ---------- HOME ---------- */
+  #scrHome{
+    min-height:100dvh;width:100%;max-width:560px;margin:0 auto;
+    padding:calc(var(--safet) + 26px) 20px calc(var(--safeb) + 34px);
+    gap:20px;
+  }
+  .brand{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:800;letter-spacing:.18em;color:var(--dim2);}
+  .brand i{display:block;width:6px;height:6px;border-radius:50%;background:var(--volt);box-shadow:0 0 10px var(--volt);}
+  .home-title{font-size:clamp(32px,10vw,42px);font-weight:900;letter-spacing:-.035em;line-height:1.04;margin-top:12px;}
+  .home-title span{color:var(--volt);}
+  .home-sub{margin-top:10px;font-size:13.5px;line-height:1.5;color:var(--dim);font-weight:600;}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px;}
+  .chip{font-size:12px;font-weight:700;color:var(--dim);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 11px;}
+  .chip b{color:var(--txt);font-weight:900;}
+
+  .btn-start{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    width:100%;padding:18px;border-radius:20px;
+    background:linear-gradient(180deg,#e4ff66,#c9f52e);
+    color:var(--volt-ink);font-weight:900;font-size:19px;letter-spacing:-.01em;
+    box-shadow:0 16px 38px -14px rgba(214,255,63,.6), inset 0 1px 0 rgba(255,255,255,.55);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn-start em{font-style:normal;font-size:11.5px;font-weight:800;opacity:.6;letter-spacing:0;}
+  .btn-start:active{transform:scale(.975);box-shadow:0 8px 20px -12px rgba(214,255,63,.55);}
+
+  .home-block{display:flex;flex-direction:column;gap:10px;}
+  .sec-label{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:900;letter-spacing:.02em;color:#c8d0de;padding:0 2px;}
+  .sec-hint{font-size:11px;font-weight:700;color:var(--dim2);letter-spacing:0;}
+  .ex-list{display:flex;flex-direction:column;gap:8px;}
+  .ex-card{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;
+    transition:background .15s ease, transform .1s ease;
+  }
+  .ex-card:active{background:var(--card2);transform:scale(.99);}
+  .ex-num{
+    flex:0 0 28px;width:28px;height:28px;border-radius:10px;background:#212836;
+    color:var(--volt);font-size:12.5px;font-weight:900;display:grid;place-items:center;
+  }
+  .ex-info{flex:1;min-width:0;}
+  .ex-title{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800;letter-spacing:-.01em;}
+  .ex-title em{font-style:normal;font-size:10px;font-weight:800;color:#a9b4c7;background:#232a38;padding:2.5px 6px;border-radius:6px;white-space:nowrap;}
+  .ex-sub{display:block;margin-top:4px;font-size:12px;line-height:1.35;color:var(--dim);}
+  .ex-reps{display:block;margin-top:2px;font-size:11px;line-height:1.35;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ex-edit{font-size:11px;font-weight:800;color:var(--volt);opacity:.8;padding:6px 0 6px 4px;white-space:nowrap;}
+
+  .hist-list{display:flex;flex-direction:column;gap:7px;}
+  .hist-item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.05);border-radius:13px;padding:12px 14px;}
+  .hist-date{font-size:13px;font-weight:800;color:#dbe2ee;}
+  .hist-meta{font-size:12px;font-weight:700;color:var(--dim);font-variant-numeric:tabular-nums;}
+  .hist-empty{font-size:12.5px;line-height:1.5;color:var(--dim2);background:rgba(255,255,255,.025);border:1px dashed rgba(255,255,255,.09);border-radius:14px;padding:16px 14px;text-align:center;}
+  .foot-note{font-size:11px;line-height:1.6;color:#5d6574;padding:2px 4px 0;}
+
+  /* ---------- WORKOUT ---------- */
+  #scrWork{
+    height:100vh;height:100dvh;width:100%;max-width:560px;margin:0 auto;
+    padding:calc(var(--safet) + 14px) 20px calc(var(--safeb) + 16px);
+    gap:0;overflow:hidden;
+  }
+  .wtop{display:flex;flex-direction:column;gap:9px;padding-right:44px;}
+  .wmeta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:800;color:var(--dim);font-variant-numeric:tabular-nums;}
+  .wmeta .tm{display:inline-flex;align-items:center;gap:5px;color:#cfd7e5;}
+  .bar{height:6px;border-radius:99px;background:#1b202b;overflow:hidden;}
+  .bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#b6e800,var(--volt) 45%,#8ef7c0);transition:width .35s cubic-bezier(.4,0,.2,1);}
+
+  .wcenter{flex:1;display:flex;flex-direction:column;justify-content:center;gap:9px;min-height:0;padding:6px 0;}
+  .ex-tag{align-self:flex-start;font-size:11px;font-weight:900;letter-spacing:.12em;color:#0f130a;background:var(--volt);padding:5px 9px;border-radius:7px;}
+  .w-name{font-size:clamp(29px,9.6vw,42px);font-weight:900;line-height:1.08;letter-spacing:-.03em;}
+  .w-set{display:flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums;margin-top:2px;}
+  .w-set b{font-size:clamp(54px,16vw,72px);font-weight:900;line-height:.9;color:var(--volt);letter-spacing:-.03em;}
+  .w-set .slash{font-size:22px;font-weight:800;color:#3a4354;}
+  .w-set .tot{font-size:22px;font-weight:900;color:#8d97a8;}
+  .w-set .unit{font-size:14px;font-weight:800;color:var(--dim2);margin-left:2px;}
+  .w-reps{font-size:17px;font-weight:800;color:#d3dceb;letter-spacing:-.01em;}
+  .w-tip{display:flex;gap:9px;align-items:flex-start;margin-top:6px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--volt);border-radius:12px;padding:12px 13px;}
+  .w-tip .tip-label{font-size:9.5px;font-weight:900;letter-spacing:.14em;color:var(--volt);padding-top:2px;flex:0 0 auto;}
+  .w-tip span:last-child{font-size:13px;line-height:1.5;color:#b7c0d0;font-weight:600;}
+
+  .wactions{display:flex;flex-direction:column;gap:10px;}
+  .btn-set{
+    width:100%;height:82px;border-radius:20px;font-size:19px;font-weight:900;letter-spacing:-.01em;
+    color:var(--volt-ink);background:linear-gradient(180deg,#e4ff66,#c9f52e);
+    box-shadow:0 16px 34px -16px rgba(214,255,63,.65), inset 0 1px 0 rgba(255,255,255,.55);
+    transition:transform .1s ease;
+  }
+  .btn-set:active{transform:scale(.975);}
+  .row-sec{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+  .btn-ghost{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    color:#c2cad9;font-size:12.5px;font-weight:800;padding:13px 6px;letter-spacing:-.01em;
+    transition:background .15s ease;
+  }
+  .btn-ghost:active{background:var(--card2);}
+  .btn-ghost.danger{color:#e79a9a;}
+  .w-lock{font-size:10.5px;font-weight:700;color:#4f5765;text-align:center;min-height:13px;letter-spacing:.01em;}
+
+  /* ---------- REST ---------- */
+  .rest-layer{
+    position:fixed;inset:0;z-index:40;
+    background:radial-gradient(700px 460px at 50% 22%, rgba(110,231,255,.10), transparent 65%), linear-gradient(180deg,#0b1418 0%,#080a0e 72%);
+    opacity:0;pointer-events:none;transition:opacity .22s ease;
+    display:flex;flex-direction:column;
+  }
+  .rest-layer.on{opacity:1;pointer-events:auto;}
+  .rest-inner{
+    flex:1;display:flex;flex-direction:column;gap:14px;width:100%;max-width:560px;margin:0 auto;
+    padding:calc(var(--safet) + 18px) 20px calc(var(--safeb) + 20px);
+  }
+  .rest-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:44px;}
+  .rest-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--sky);background:rgba(110,231,255,.10);border:1px solid rgba(110,231,255,.28);padding:6px 10px;border-radius:999px;}
+  .rest-pill i{display:block;width:5px;height:5px;border-radius:50%;background:var(--sky);box-shadow:0 0 8px var(--sky);animation:blink 1.4s infinite;}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+  .rest-ex{font-size:11.5px;font-weight:700;color:var(--dim2);}
+  .ring-wrap{position:relative;width:min(72vw,286px);aspect-ratio:1;margin:auto;}
+  .ring{width:100%;height:100%;transform:rotate(-90deg);display:block;}
+  .ring-bg{fill:none;stroke:#1b232f;stroke-width:9;}
+  .ring-fg{fill:none;stroke:var(--sky);stroke-width:9;stroke-linecap:round;stroke-dasharray:552.92;stroke-dashoffset:0;transition:stroke-dashoffset .22s linear;filter:drop-shadow(0 0 9px rgba(110,231,255,.4));}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+  .ring-cap{font-size:11.5px;font-weight:800;color:var(--dim2);letter-spacing:.05em;}
+  .ring-time{font-size:clamp(46px,16vw,72px);font-weight:900;line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums;color:#fff;transform-origin:center;}
+  .ring-time.pulse{animation:tick .45s ease;}
+  @keyframes tick{0%{transform:scale(1)}45%{transform:scale(1.07);color:var(--sky)}100%{transform:scale(1)}}
+  .ring-sub{font-size:11px;font-weight:700;color:var(--dim2);}
+  .rest-controls{display:flex;flex-direction:column;gap:9px;}
+  .rest-adjust{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .btn-adj{height:56px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:15px;font-weight:900;color:#dbe3f0;font-variant-numeric:tabular-nums;}
+  .btn-adj:active{background:var(--card2);}
+  .btn-skip{height:56px;border-radius:16px;background:rgba(110,231,255,.12);border:1px solid rgba(110,231,255,.34);color:var(--sky);font-size:15.5px;font-weight:900;}
+  .btn-skip:active{background:rgba(110,231,255,.2);}
+  .next-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:15px 17px;}
+  .next-label{font-size:9.5px;font-weight:900;letter-spacing:.18em;color:var(--sky);}
+  .next-name{font-size:19px;font-weight:900;letter-spacing:-.02em;margin-top:5px;}
+  .next-meta{font-size:12px;font-weight:700;color:var(--dim);margin-top:4px;}
+
+  /* ---------- DONE ---------- */
+  #scrDone{
+    position:relative;min-height:100dvh;width:100%;max-width:560px;margin:0 auto;overflow:hidden;
+    padding:calc(var(--safet) + 34px) 20px calc(var(--safeb) + 26px);
+    justify-content:center;gap:14px;
+  }
+  .done-inner{display:flex;flex-direction:column;align-items:stretch;gap:14px;position:relative;z-index:2;}
+  .done-emoji{font-size:52px;text-align:center;line-height:1;animation:pop .5s cubic-bezier(.2,1.5,.5,1);}
+  @keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+  .done-title{font-size:30px;font-weight:900;text-align:center;letter-spacing:-.03em;}
+  .done-sub{font-size:13px;font-weight:700;color:var(--dim);text-align:center;margin-top:-6px;}
+  .done-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px;}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 12px;text-align:center;}
+  .stat b{display:block;font-size:26px;font-weight:900;color:var(--volt);font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
+  .stat span{display:block;font-size:11px;font-weight:800;color:var(--dim2);margin-top:5px;}
+  .done-list{display:flex;flex-direction:column;gap:6px;margin-top:2px;}
+  .done-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:#c9d2e0;padding:9px 13px;background:rgba(255,255,255,.028);border-radius:11px;}
+  .done-row b{font-weight:900;color:var(--volt);font-variant-numeric:tabular-nums;font-size:13px;}
+  .done-row b i{font-style:normal;color:var(--dim2);font-size:11.5px;font-weight:800;}
+  .done-row.zero{color:#6b7484;}
+  .done-row.zero b{color:#57606f;}
+  .done-actions{display:flex;flex-direction:column;gap:9px;margin-top:8px;}
+  .done-actions .btn-ghost{height:54px;border-radius:16px;font-size:14.5px;}
+  .done-actions .btn-primary{width:100%;padding:18px;border-radius:18px;background:linear-gradient(180deg,#e4ff66,#c9f52e);color:var(--volt-ink);font-size:17px;font-weight:900;box-shadow:0 14px 30px -14px rgba(214,255,63,.6);}
+  .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;}
+  .confetti i{position:absolute;top:-24px;width:7px;height:13px;border-radius:2px;opacity:.95;animation:fall linear forwards;}
+  @keyframes fall{to{transform:translate3d(0,110vh,0) rotate(720deg);opacity:.15;}}
+
+  /* ---------- SHARED UI ---------- */
+  .mute{
+    position:fixed;top:calc(var(--safet) + 12px);right:max(14px, calc(50vw - 266px));
+    z-index:80;width:38px;height:38px;border-radius:50%;
+    background:rgba(28,33,44,.86);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    display:grid;place-items:center;font-size:15px;line-height:1;
+  }
+  .mute[aria-pressed="true"]{opacity:.55;}
+
+  .sheet-wrap{
+    position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;
+    background:rgba(3,4,7,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+    opacity:0;pointer-events:none;transition:opacity .2s ease;
+  }
+  .sheet-wrap.on{opacity:1;pointer-events:auto;}
+  .sheet-panel{
+    width:100%;max-width:480px;background:#141821;border:1px solid var(--line);border-bottom:0;
+    border-radius:26px 26px 0 0;padding:10px 20px calc(var(--safeb) + 22px);
+    transform:translateY(24px);transition:transform .26s cubic-bezier(.3,1,.4,1);
+    max-height:86vh;max-height:86dvh;overflow:auto;
+  }
+  .sheet-wrap.on .sheet-panel{transform:none;}
+  .grab{width:38px;height:4px;border-radius:99px;background:#31384a;margin:0 auto 16px;}
+  .sheet-title{font-size:19px;font-weight:900;letter-spacing:-.02em;}
+  .sheet-sub{font-size:12px;font-weight:700;color:var(--dim2);margin-top:4px;}
+  .field{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;}
+  .field>label{font-size:13px;font-weight:800;color:#c8d0de;}
+  .stepper{display:flex;align-items:center;gap:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+  .stepper button{width:46px;height:44px;font-size:19px;font-weight:900;color:var(--volt);display:grid;place-items:center;}
+  .stepper button:active{background:var(--card2);}
+  .stepper span{min-width:44px;text-align:center;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;}
+  .seg{display:flex;gap:6px;}
+  .seg button{padding:11px 13px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:800;color:var(--dim);}
+  .seg button.on{background:rgba(214,255,63,.14);border-color:rgba(214,255,63,.55);color:var(--volt);}
+  .sheet-actions{display:flex;gap:9px;margin-top:22px;}
+  .sheet-actions .btn-primary{flex:1;padding:16px;border-radius:16px;background:var(--volt);color:var(--volt-ink);font-size:15.5px;font-weight:900;}
+  .sheet-actions .btn-ghost{flex:0 0 96px;font-size:14px;padding:16px 8px;border-radius:16px;}
+  #jumpSheet .sheet-actions .btn-ghost{flex:1;}
+  .jump-list{display:flex;flex-direction:column;gap:7px;margin-top:16px;}
+  .jump-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 14px;}
+  .jump-item.current{border-color:rgba(214,255,63,.55);background:rgba(214,255,63,.07);}
+  .jump-item.done{opacity:.5;}
+  .jnum{width:22px;height:22px;flex:0 0 22px;border-radius:7px;background:#232a38;color:#aeb8c9;font-size:11px;font-weight:900;display:grid;place-items:center;}
+  .jump-item.current .jnum{background:var(--volt);color:var(--volt-ink);}
+  .jname{flex:1;font-size:13.5px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .jstat{font-size:11px;font-weight:800;color:var(--dim2);white-space:nowrap;}
+  .jump-item.current .jstat{color:var(--volt);}
+
+  .modal{position:fixed;inset:0;z-index:75;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(3,4,7,.66);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .18s ease;}
+  .modal.on{opacity:1;pointer-events:auto;}
+  .modal-card{width:100%;max-width:340px;background:#141821;border:1px solid var(--line);border-radius:22px;padding:22px 20px calc(20px + var(--safeb)*0);}
+  .modal-card h3{font-size:17px;font-weight:900;letter-spacing:-.02em;}
+  .modal-card p{font-size:12.5px;line-height:1.55;color:var(--dim);margin-top:7px;}
+  .modal-actions{display:flex;gap:8px;margin-top:18px;}
+  .modal-actions button{flex:1;padding:14px 8px;border-radius:14px;font-size:14px;font-weight:900;}
+  .modal-actions .btn-ghost{background:var(--card);border:1px solid var(--line);color:#c2cad9;}
+  .modal-actions .btn-primary{background:var(--volt);color:var(--volt-ink);}
+
+  #toast{
+    position:fixed;left:50%;top:calc(var(--safet) + 92px);z-index:90;
+    transform:translate(-50%,-10px);opacity:0;pointer-events:none;
+    background:rgba(214,255,63,.96);color:var(--volt-ink);
+    font-size:13px;font-weight:900;letter-spacing:-.01em;
+    padding:11px 17px;border-radius:999px;white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis;
+    box-shadow:0 12px 30px -12px rgba(0,0,0,.8);
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  #toast.on{opacity:1;transform:translate(-50%,0);}
+
+  @media (min-width:720px){
+    body{background-attachment:fixed;}
+    #scrWork{padding-top:calc(var(--safet) + 26px);}
+    .rest-inner{padding-top:calc(var(--safet) + 30px);}
+    .ring-wrap{width:300px;}
+  }
+  @media (max-height:640px){
+    .w-tip{display:none;}
+    .btn-start{padding:15px;}
+    .ring-wrap{width:min(58vw,220px);}
+  }
+</style>
+</head>
+<body>
+
+<button id="btnMute" class="mute" aria-label="소리 켜기/끄기" aria-pressed="false">🔊</button>
+
+<!-- ================= HOME ================= -->
+<section id="scrHome" class="screen active">
+  <div>
+    <div class="brand"><i></i>HOME WORKOUT</div>
+    <h1 class="home-title">상체 홈트<br /><span>타이머</span></h1>
+    <p class="home-sub">철봉 · 덤벨 · AB 슬라이드 · 클럽벨 6kg<br />세트 끝나면 휴식까지 알아서 알려드려요</p>
+    <div class="chips">
+      <span class="chip"><b id="chipEx">6</b>종목</span>
+      <span class="chip"><b id="chipSet">21</b>세트</span>
+      <span class="chip">약 <b id="chipMin">32</b>분</span>
+    </div>
+  </div>
+
+  <button id="btnStart" class="btn-start">
+    <span>운동 시작</span>
+    <em>첫 세트부터 바로 시작</em>
+  </button>
+
+  <div class="home-block">
+    <div class="sec-label"><span>오늘의 루틴</span><span class="sec-hint">탭해서 세트·휴식 조절</span></div>
+    <div id="exList" class="ex-list"></div>
+  </div>
+
+  <div class="home-block">
+    <div class="sec-label"><span>최근 기록</span><span class="sec-hint" id="histCount"></span></div>
+    <div id="histList" class="hist-list"></div>
+  </div>
+
+  <p class="foot-note">운동 중에는 화면이 자동으로 꺼지지 않게 잡아둡니다. 소리는 첫 터치에 켜져요.</p>
+</section>
+
+<!-- ================= WORKOUT ================= -->
+<section id="scrWork" class="screen">
+  <div class="wtop">
+    <div class="wmeta">
+      <span id="wProgressTxt">1/6 종목 · 0/21 세트</span>
+      <span class="tm" id="wElapsed">00:00</span>
+    </div>
+    <div class="bar"><i id="wBar"></i></div>
+  </div>
+
+  <div class="wcenter">
+    <div class="ex-tag" id="wTag">등 너비</div>
+    <h2 class="w-name" id="wName">와이드 풀업</h2>
+    <div class="w-set">
+      <b id="wSetNow">1</b><span class="slash">/</span><span class="tot" id="wSetTotal">4</span><span class="unit">세트</span>
+    </div>
+    <div class="w-reps" id="wReps">실패 지점까지</div>
+    <div class="w-tip"><span class="tip-label">TIP</span><span id="wTip">어깨를 귀에서 멀리 내리고 가슴을 바에 붙이기</span></div>
+  </div>
+
+  <div class="wactions">
+    <button id="btnSetDone" class="btn-set">세트 완료 · 휴식 시작</button>
+    <div class="row-sec">
+      <button id="btnJump" class="btn-ghost">종목 이동</button>
+      <button id="btnSkipEx" class="btn-ghost">건너뛰기</button>
+      <button id="btnEnd" class="btn-ghost danger">종료</button>
+    </div>
+    <div class="w-lock" id="wLock"></div>
+  </div>
+</section>
+
+<!-- ================= DONE ================= -->
+<section id="scrDone" class="screen">
+  <div id="confetti" class="confetti"></div>
+  <div class="done-inner">
+    <div class="done-emoji" id="doneEmoji">🎉</div>
+    <h2 class="done-title" id="doneTitle">운동 완료!</h2>
+    <p class="done-sub" id="doneSub">상체 풀세트 끝냈습니다</p>
+    <div class="done-stats">
+      <div class="stat"><b id="doneTime">00:00</b><span>총 소요 시간</span></div>
+      <div class="stat"><b id="doneSets">21</b><span>완료 세트</span></div>
+    </div>
+    <div class="done-list" id="doneList"></div>
+    <div class="done-actions">
+      <button id="btnAgain" class="btn-primary">한 번 더</button>
+      <button id="btnHome" class="btn-ghost">홈으로</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REST ================= -->
+<div id="restLayer" class="rest-layer" aria-hidden="true">
+  <div class="rest-inner">
+    <div class="rest-head">
+      <span class="rest-pill"><i></i>휴식 중</span>
+      <span class="rest-ex" id="restExLabel">와이드 풀업 1세트 완료</span>
+    </div>
+
+    <div class="ring-wrap">
+      <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="ring-bg" cx="100" cy="100" r="88"></circle>
+        <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="88"></circle>
+      </svg>
+      <div class="ring-center">
+        <div class="ring-cap" id="restCap">다음 세트 준비</div>
+        <div class="ring-time" id="restTime">01:30</div>
+        <div class="ring-sub" id="restSub">천천히 숨 고르세요</div>
+      </div>
+    </div>
+
+    <div class="rest-controls">
+      <div class="rest-adjust">
+        <button class="btn-adj" data-adj="-15">−15초</button>
+        <button class="btn-adj" data-adj="15">+15초</button>
+      </div>
+      <button class="btn-skip" id="btnRestSkip">건너뛰기 →</button>
+    </div>
+
+    <div class="next-card">
+      <div class="next-label">NEXT</div>
+      <div class="next-name" id="nextName">원암 덤벨 로우</div>
+      <div class="next-meta" id="nextMeta">1세트 · 각 팔 10~12회</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= EDIT SHEET ================= -->
+<div id="editSheet" class="sheet-wrap" aria-hidden="true">
+  <div class="sheet-panel">
+    <div class="grab"></div>
+    <h3 class="sheet-title" id="sheetTitle">와이드 풀업</h3>
+    <p class="sheet-sub" id="sheetSub">등 너비</p>
+    <div class="field">
+      <label>세트 수</label>
+      <div class="stepper">
+        <button data-step="-1" aria-label="세트 줄이기">−</button>
+        <span id="setVal">4</span>
+        <button data-step="1" aria-label="세트 늘리기">+</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>휴식 시간</label>
+      <div class="seg" id="restSeg">
+        <button data-rest="60">60초</button>
+        <button data-rest="90">90초</button>
+        <button data-rest="120">120초</button>
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn-ghost" data-close="editSheet">취소</button>
+      <button class="btn-primary" id="btnSaveEdit">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= JUMP SHEET ================= -->
+<div id="jumpSheet" class="sheet-wrap" aria-hidden="true">
+  <div class="sheet-panel">
+    <div class="grab"></div>
+    <h3 class="sheet-title">종목 이동</h3>
+    <p class="sheet-sub">하고 싶은 종목을 눌러 바로 점프</p>
+    <div class="jump-list" id="jumpList"></div>
+    <div class="sheet-actions">
+      <button class="btn-ghost" data-close="jumpSheet">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CONFIRM ================= -->
+<div id="modal" class="modal" aria-hidden="true">
+  <div class="modal-card">
+    <h3 id="modalTitle">운동을 끝낼까요?</h3>
+    <p id="modalText">지금까지 한 세트는 기록에 저장됩니다.</p>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="modalCancel">계속하기</button>
+      <button class="btn-primary" id="modalOk">종료</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- data ---------------- */
+  var LS_ROUTINE = 'wt_routine_v1';
+  var LS_HIST = 'wt_history_v1';
+  var LS_MUTED = 'wt_muted_v1';
+  var CIRC = 2 * Math.PI * 88; // ring circumference
+
+  var BASE = [
+    { id: 'pullup', name: '와이드 풀업', tag: '등 너비', reps: '실패 지점까지 · 네거티브 2~3회', tip: '어깨를 귀에서 멀리 내리고 가슴을 바에 붙인다는 느낌으로', sets: 4, rest: 90 },
+    { id: 'row', name: '원암 덤벨 로우', tag: '등 두께', reps: '각 팔 10~12회', tip: '팔꿈치를 엉덩이 주머니 쪽으로 당기고 천천히 내리기', sets: 3, rest: 90 },
+    { id: 'pushup', name: '디클라인 푸쉬업', tag: '윗가슴 · 삼두', reps: '실패 직전까지', tip: '발을 의자에 올리고 가슴이 바닥에 닿을 만큼 깊게', sets: 4, rest: 90 },
+    { id: 'press', name: '덤벨 숄더 프레스', tag: '어깨 프레임', reps: '10~12회', tip: '팔꿈치를 45도 앞으로 두고 갈비뼈가 들리지 않게', sets: 3, rest: 90 },
+    { id: 'lateral', name: '사이드 레터럴 레이즈', tag: '어깨 측면', reps: '15~20회', tip: '승모근 힘 빼고 새끼손가락이 위로, 팔을 멀리 던지듯', sets: 4, rest: 60 },
+    { id: 'ab', name: 'AB 슬라이드 + 클럽벨 6kg 밀', tag: '코어 · 전완', reps: '10~15회', tip: '허리가 꺾이지 않게 배에 힘, 클럽벨은 끝까지 천천히 밀기', sets: 3, rest: 60 }
+  ];
+  var RESTS = [60, 90, 120];
+
+  /* ---------------- helpers ---------------- */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmt(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    return h > 0 ? h + ':' + pad(m) + ':' + pad(s) : pad(m) + ':' + pad(s);
+  }
+  function clamp(n, a, b) { return Math.min(b, Math.max(a, n)); }
+  // localStorage can be unavailable (file:// in some browsers, private mode) — fall back to memory
+  var memStore = {};
+  function lsGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null; }
+  }
+  function lsSet(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) { memStore[key] = val; }
+  }
+  function store(key, val) { lsSet(key, JSON.stringify(val)); }
+  function read(key) { try { return JSON.parse(lsGet(key)); } catch (e) { return null; } }
+
+  /* ---------------- routine ---------------- */
+  var routine = loadRoutine();
+
+  function loadRoutine() {
+    var saved = read(LS_ROUTINE);
+    return BASE.map(function (b) {
+      var row = null;
+      if (Array.isArray(saved)) {
+        for (var i = 0; i < saved.length; i++) { if (saved[i] && saved[i].id === b.id) { row = saved[i]; break; } }
+      }
+      var sets = row && typeof row.sets === 'number' ? clamp(Math.round(row.sets), 1, 8) : b.sets;
+      var rest = row && RESTS.indexOf(row.rest) > -1 ? row.rest : b.rest;
+      return { id: b.id, name: b.name, tag: b.tag, reps: b.reps, tip: b.tip, sets: sets, rest: rest };
+    });
+  }
+  function saveRoutine() {
+    store(LS_ROUTINE, routine.map(function (e) { return { id: e.id, sets: e.sets, rest: e.rest }; }));
+  }
+
+  /* ---------------- audio ---------------- */
+  var actx = null;
+  var muted = lsGet(LS_MUTED) === '1';
+
+  function ensureAudio() {
+    if (!actx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { actx = new AC(); } catch (e) { return null; }
+    }
+    if (actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+    return actx;
+  }
+  function tone(freq, startAt, dur, gain, type) {
+    if (!actx || muted) return;
+    if (actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+    try {
+      var t0 = actx.currentTime + (startAt || 0);
+      var osc = actx.createOscillator();
+      var g = actx.createGain();
+      osc.type = type || 'triangle';
+      osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(gain || 0.2, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g);
+      g.connect(actx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.03);
+    } catch (e) {}
+  }
+  function beepCount() { tone(880, 0, 0.1, 0.2, 'triangle'); }
+  function playRestEnd() {
+    if (!ensureAudio()) return;
+    tone(660, 0, 0.15, 0.24, 'triangle');
+    tone(880, 0.17, 0.15, 0.24, 'triangle');
+    tone(1320, 0.34, 0.26, 0.26, 'triangle');
+  }
+  function playFinish() {
+    if (!ensureAudio()) return;
+    [523, 659, 784, 1046].forEach(function (f, i) { tone(f, i * 0.16, 0.3, 0.22, 'triangle'); });
+  }
+  function playClick() { if (ensureAudio()) tone(520, 0, 0.05, 0.1, 'sine'); }
+  function vibrate(p) { if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
+
+  function renderMute() {
+    var b = $('btnMute');
+    b.textContent = muted ? '🔇' : '🔊';
+    b.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    b.setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
+  }
+
+  /* ---------------- wake lock ---------------- */
+  var wakeLock = null;
+
+  function wakeSupported() { return 'wakeLock' in navigator && navigator.wakeLock && typeof navigator.wakeLock.request === 'function'; }
+
+  function requestWakeLock() {
+    if (!wakeSupported()) { setLockLabel('화면 자동 잠금 방지 미지원 · 화면을 켜두세요'); return; }
+    if (wakeLock) { setLockLabel('운동 중 화면 꺼짐 방지 ON'); return; }
+    try {
+      navigator.wakeLock.request('screen').then(function (lock) {
+        wakeLock = lock;
+        setLockLabel('운동 중 화면 꺼짐 방지 ON');
+        lock.addEventListener('release', function () { wakeLock = null; });
+      }).catch(function () { setLockLabel('화면 자동 잠금 방지 미지원 · 화면을 켜두세요'); });
+    } catch (e) { setLockLabel('화면 자동 잠금 방지 미지원 · 화면을 켜두세요'); }
+  }
+  function releaseWakeLock() {
+    try { if (wakeLock) wakeLock.release(); } catch (e) {}
+    wakeLock = null;
+    setLockLabel('');
+  }
+  function setLockLabel(t) {
+    var el = $('wLock');
+    if (el) el.textContent = t || '';
+  }
+
+  /* ---------------- screen / overlay ui ---------------- */
+  function showScreen(id) {
+    ['scrHome', 'scrWork', 'scrDone'].forEach(function (s) {
+      $(s).classList.toggle('active', s === id);
+    });
+    document.body.classList.toggle('insession', id === 'scrWork');
+    window.scrollTo(0, 0);
+  }
+
+  var wrapStack = [];
+  function openWrap(el) {
+    el.classList.add('on');
+    el.setAttribute('aria-hidden', 'false');
+    if (wrapStack.indexOf(el) < 0) wrapStack.push(el);
+  }
+  function closeWrap(el) {
+    el.classList.remove('on');
+    el.setAttribute('aria-hidden', 'true');
+    var i = wrapStack.indexOf(el);
+    if (i > -1) wrapStack.splice(i, 1);
+  }
+  function closeTop() {
+    if (wrapStack.length) closeWrap(wrapStack[wrapStack.length - 1]);
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2300);
+  }
+
+  /* ---------------- home ---------------- */
+  function totalSets() { return routine.reduce(function (a, e) { return a + e.sets; }, 0); }
+
+  function renderHome() {
+    var sets = totalSets();
+    var restSec = routine.reduce(function (a, e) { return a + Math.max(0, e.sets - 1) * e.rest; }, 0);
+    var mins = Math.round((sets * 35 + restSec) / 60);
+    $('chipEx').textContent = String(routine.length);
+    $('chipSet').textContent = String(sets);
+    $('chipMin').textContent = String(mins);
+
+    $('exList').innerHTML = routine.map(function (e, i) {
+      return '<button class="ex-card" data-ex="' + i + '">' +
+        '<span class="ex-num">' + (i + 1) + '</span>' +
+        '<span class="ex-info">' +
+          '<span class="ex-title">' + esc(e.name) + '<em>' + esc(e.tag) + '</em></span>' +
+          '<span class="ex-sub">' + e.sets + '세트 · 휴식 ' + e.rest + '초</span>' +
+          '<span class="ex-reps">' + esc(e.reps) + '</span>' +
+        '</span>' +
+        '<span class="ex-edit">조절</span>' +
+      '</button>';
+    }).join('');
+
+    renderHistory();
+  }
+
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var w = '일월화수목금토'[d.getDay()];
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + w + ')';
+  }
+
+  function loadHistory() {
+    var h = read(LS_HIST);
+    return Array.isArray(h) ? h : [];
+  }
+
+  function renderHistory() {
+    var h = loadHistory();
+    $('histCount').textContent = h.length ? h.length + '회 기록' : '';
+    if (!h.length) {
+      $('histList').innerHTML = '<div class="hist-empty">아직 기록이 없어요. 오늘 한 세트부터 시작해볼까요?</div>';
+      return;
+    }
+    $('histList').innerHTML = h.slice(0, 4).map(function (r) {
+      return '<div class="hist-item">' +
+        '<span class="hist-date">' + esc(fmtDate(r.date)) + '</span>' +
+        '<span class="hist-meta">' + fmt(r.duration) + ' · ' + (r.sets || 0) + '세트</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  function saveRecord(rec) {
+    var h = loadHistory();
+    h.unshift(rec);
+    store(LS_HIST, h.slice(0, 20));
+  }
+
+  /* ---------------- workout state ---------------- */
+  var st = null;
+  var tickId = null;
+
+  function startWorkout() {
+    ensureAudio();
+    st = {
+      routine: routine.map(function (e) { return { id: e.id, name: e.name, tag: e.tag, reps: e.reps, tip: e.tip, sets: e.sets, rest: e.rest }; }),
+      progress: routine.map(function () { return 0; }),
+      skipped: routine.map(function () { return false; }),
+      ex: 0,
+      totalSets: totalSets(),
+      totalDone: 0,
+      startedAt: Date.now(),
+      resting: false,
+      restEndAt: 0,
+      restTotal: 0,
+      lastBeep: null,
+      nextTarget: null,
+      active: true
+    };
+    showScreen('scrWork');
+    renderWork();
+    startTick();
+    requestWakeLock();
+  }
+
+  function startTick() {
+    if (tickId) return;
+    tickId = setInterval(tick, 200);
+  }
+  function stopTick() {
+    if (tickId) { clearInterval(tickId); tickId = null; }
+  }
+
+  function tick() {
+    if (!st || !st.active) return;
+    $('wElapsed').textContent = '⏱ ' + fmt((Date.now() - st.startedAt) / 1000);
+    if (st.resting) {
+      var rem = st.restEndAt - Date.now();
+      renderRest(rem);
+      if (rem <= 0) endRest(true);
+    }
+  }
+
+  function renderWork() {
+    if (!st) return;
+    var ex = st.routine[st.ex];
+    var setNo = Math.min(st.progress[st.ex] + 1, ex.sets);
+    $('wTag').textContent = ex.tag;
+    $('wName').textContent = ex.name;
+    $('wSetNow').textContent = String(setNo);
+    $('wSetTotal').textContent = String(ex.sets);
+    $('wReps').textContent = ex.reps;
+    $('wTip').textContent = ex.tip;
+    updateProgressUI();
+    $('wElapsed').textContent = '⏱ ' + fmt((Date.now() - st.startedAt) / 1000);
+
+    var lastOfAll = (st.totalDone >= st.totalSets) || (st.progress[st.ex] + 1 >= ex.sets && !findNextExercises(st.ex));
+    $('btnSetDone').textContent = lastOfAll ? '마지막 세트 완료 🎉' : '세트 완료 · 휴식 시작';
+  }
+
+  function updateProgressUI() {
+    if (!st) return;
+    $('wProgressTxt').textContent = (st.ex + 1) + '/' + st.routine.length + ' 종목 · ' + st.totalDone + '/' + st.totalSets + ' 세트';
+    $('wBar').style.width = Math.round((st.totalDone / st.totalSets) * 100) + '%';
+  }
+
+  function findNextExercises(from) {
+    var n = st.routine.length;
+    for (var k = 1; k <= n; k++) {
+      var i = (from + k) % n;
+      if (i === from) continue;
+      if (st.skipped[i]) continue;
+      if (st.progress[i] < st.routine[i].sets) return { ex: i, set: st.progress[i] };
+    }
+    return null;
+  }
+
+  function nextTarget() {
+    if (st.progress[st.ex] < st.routine[st.ex].sets) return { ex: st.ex, set: st.progress[st.ex] };
+    return findNextExercises(st.ex);
+  }
+
+  function completeSet() {
+    if (!st || !st.active || st.resting) return;
+    var ex = st.routine[st.ex];
+    st.progress[st.ex] = Math.min(ex.sets, st.progress[st.ex] + 1);
+    st.totalDone++;
+    playClick();
+    updateProgressUI();
+    var nxt = nextTarget();
+    if (!nxt) { finishWorkout(false); return; }
+    startRest(nxt);
+  }
+
+  /* ---------------- rest ---------------- */
+  function startRest(target) {
+    var ex = st.routine[st.ex];
+    st.resting = true;
+    st.restTotal = ex.rest;
+    st.restEndAt = Date.now() + ex.rest * 1000;
+    st.lastBeep = null;
+    st.nextTarget = target;
+
+    $('restExLabel').textContent = ex.name + ' ' + st.progress[st.ex] + '세트 완료';
+    $('restCap').textContent = '다음 ' + (target.set + 1) + '세트 준비';
+    $('nextName').textContent = st.routine[target.ex].name;
+    $('nextMeta').textContent = (target.set + 1) + '세트 · ' + st.routine[target.ex].reps;
+    $('ringFg').style.strokeDashoffset = '0';
+    $('restTime').classList.remove('pulse');
+    renderRest(ex.rest * 1000);
+    $('restLayer').classList.add('on');
+    $('restLayer').setAttribute('aria-hidden', 'false');
+    requestWakeLock();
+  }
+
+  function renderRest(remMs) {
+    var rem = Math.max(0, remMs);
+    var sec = Math.ceil(rem / 1000);
+    $('restTime').textContent = fmt(sec);
+    var ratio = st.restTotal > 0 ? clamp(rem / (st.restTotal * 1000), 0, 1) : 0;
+    $('ringFg').style.strokeDashoffset = String(CIRC * (1 - ratio));
+
+    if (sec <= 3 && sec >= 1) {
+      $('restCap').textContent = sec + '초 뒤 시작!';
+      if (st.lastBeep !== sec) {
+        st.lastBeep = sec;
+        beepCount();
+        var el = $('restTime');
+        el.classList.remove('pulse');
+        void el.offsetWidth;
+        el.classList.add('pulse');
+      }
+    } else if (st.nextTarget) {
+      $('restCap').textContent = '다음 ' + (st.nextTarget.set + 1) + '세트 준비';
+    }
+  }
+
+  function endRest(auto) {
+    if (!st || !st.resting) return;
+    var t = st.nextTarget;
+    st.resting = false;
+    st.nextTarget = null;
+    $('restLayer').classList.remove('on');
+    $('restLayer').setAttribute('aria-hidden', 'true');
+    if (!t) { finishWorkout(false); return; }
+    st.ex = t.ex;
+    renderWork();
+    if (auto) {
+      playRestEnd();
+      vibrate([140, 70, 140]);
+      showToast('휴식 끝 · ' + st.routine[t.ex].name + ' ' + (t.set + 1) + '세트');
+    }
+  }
+
+  function adjustRest(delta) {
+    if (!st || !st.resting) return;
+    st.restEndAt += delta * 1000;
+    var remain = st.restEndAt - Date.now();
+    if (remain < 1000) { endRest(false); return; }
+    st.restTotal = Math.max(st.restTotal, Math.ceil(remain / 1000));
+    st.lastBeep = null;
+    playClick();
+    renderRest(remain);
+  }
+
+  /* ---------------- skip / jump / finish ---------------- */
+  function skipExercise() {
+    if (!st || !st.active) return;
+    var name = st.routine[st.ex].name;
+    st.skipped[st.ex] = true;
+    var nxt = findNextExercises(st.ex);
+    if (!nxt) { finishWorkout(false); return; }
+    st.ex = nxt.ex;
+    showToast(name + ' 건너뜀');
+    renderWork();
+  }
+
+  function jumpTo(i) {
+    if (!st || !st.active) return;
+    if (st.resting) {
+      st.resting = false;
+      st.nextTarget = null;
+      $('restLayer').classList.remove('on');
+      $('restLayer').setAttribute('aria-hidden', 'true');
+    }
+    st.ex = i;
+    closeWrap($('jumpSheet'));
+    renderWork();
+    showToast(st.routine[i].name + '로 이동');
+    requestWakeLock();
+  }
+
+  function openJump() {
+    if (!st) return;
+    $('jumpList').innerHTML = st.routine.map(function (ex, i) {
+      var done = st.progress[i];
+      var cls = 'jump-item';
+      var stat;
+      if (done >= ex.sets) { cls += ' done'; stat = '완료'; }
+      else if (i === st.ex) { cls += ' current'; stat = '진행 중 · ' + (done + 1) + '/' + ex.sets; }
+      else if (st.skipped[i]) { cls += ' done'; stat = '건너뜀'; }
+      else { stat = done + '/' + ex.sets + ' 세트'; }
+      return '<button class="' + cls + '" data-jump="' + i + '">' +
+        '<span class="jnum">' + (i + 1) + '</span>' +
+        '<span class="jname">' + esc(ex.name) + '</span>' +
+        '<span class="jstat">' + esc(stat) + '</span>' +
+      '</button>';
+    }).join('');
+    openWrap($('jumpSheet'));
+  }
+
+  function finishWorkout(endedEarly) {
+    if (!st || !st.active) return;
+    st.active = false;
+    stopTick();
+    st.resting = false;
+    $('restLayer').classList.remove('on');
+    $('restLayer').setAttribute('aria-hidden', 'true');
+    releaseWakeLock();
+
+    var duration = Math.round((Date.now() - st.startedAt) / 1000);
+    var detail = st.routine.map(function (ex, i) { return { name: ex.name, sets: st.progress[i], total: ex.sets }; });
+
+    if (st.totalDone > 0) {
+      saveRecord({ date: new Date().toISOString(), duration: duration, sets: st.totalDone, totalSets: st.totalSets, detail: detail, endedEarly: !!endedEarly });
+    }
+
+    $('doneEmoji').textContent = endedEarly ? '💪' : '🎉';
+    $('doneTitle').textContent = endedEarly ? '오늘은 여기까지!' : '운동 완료!';
+    $('doneSub').textContent = endedEarly ? '지금까지 한 세트는 기록에 저장했어요' : '상체 풀세트 끝냈습니다 · 기록 저장 완료';
+    $('doneTime').textContent = fmt(duration);
+    $('doneSets').textContent = String(st.totalDone);
+
+    $('doneList').innerHTML = detail.map(function (d) {
+      return '<div class="done-row' + (d.sets ? '' : ' zero') + '">' +
+        '<span>' + esc(d.name) + '</span>' +
+        '<b>' + d.sets + '<i> / ' + d.total + '세트</i></b>' +
+      '</div>';
+    }).join('');
+
+    showScreen('scrDone');
+    if (endedEarly) { playClick(); }
+    else { playFinish(); vibrate([90, 60, 90, 60, 160]); confetti(); }
+    renderHistory();
+  }
+
+  function confetti() {
+    var box = $('confetti');
+    box.innerHTML = '';
+    var colors = ['#d6ff3f', '#6ee7ff', '#ffd166', '#ff8fa3', '#ffffff', '#8ef7c0'];
+    for (var i = 0; i < 26; i++) {
+      var s = document.createElement('i');
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.background = colors[i % colors.length];
+      s.style.width = (5 + Math.random() * 5).toFixed(1) + 'px';
+      s.style.height = (9 + Math.random() * 9).toFixed(1) + 'px';
+      s.style.animationDuration = (1.9 + Math.random() * 1.6).toFixed(2) + 's';
+      s.style.animationDelay = (Math.random() * 0.7).toFixed(2) + 's';
+      s.style.opacity = (0.6 + Math.random() * 0.4).toFixed(2);
+      box.appendChild(s);
+    }
+    setTimeout(function () { box.innerHTML = ''; }, 4200);
+  }
+
+  function goHome() {
+    stopTick();
+    st = null;
+    releaseWakeLock();
+    showScreen('scrHome');
+    renderHome();
+  }
+
+  /* ---------------- edit sheet ---------------- */
+  var editIndex = -1, draftSets = 4, draftRest = 90;
+
+  function openEdit(i) {
+    editIndex = i;
+    var e = routine[i];
+    draftSets = e.sets;
+    draftRest = e.rest;
+    $('sheetTitle').textContent = e.name;
+    $('sheetSub').textContent = e.tag + ' · ' + e.reps;
+    renderEditUI();
+    openWrap($('editSheet'));
+  }
+
+  function renderEditUI() {
+    $('setVal').textContent = String(draftSets);
+    var btns = $('restSeg').querySelectorAll('button[data-rest]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('on', Number(btns[i].getAttribute('data-rest')) === draftRest);
+    }
+  }
+
+  /* ---------------- confirm ---------------- */
+  var confirmCb = null;
+  function askConfirm(title, text, okText, cb) {
+    $('modalTitle').textContent = title;
+    $('modalText').textContent = text;
+    $('modalOk').textContent = okText;
+    confirmCb = cb;
+    openWrap($('modal'));
+  }
+
+  /* ---------------- events ---------------- */
+  // iOS Safari: unlock audio on the very first touch
+  document.addEventListener('pointerdown', function () {
+    if (!actx) ensureAudio();
+    else if (actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+  }, { passive: true });
+
+  $('btnMute').addEventListener('click', function () {
+    muted = !muted;
+    lsSet(LS_MUTED, muted ? '1' : '0');
+    renderMute();
+    if (!muted) { ensureAudio(); tone(760, 0, 0.1, 0.16); }
+  });
+
+  $('btnStart').addEventListener('click', function () { startWorkout(); });
+
+  $('exList').addEventListener('click', function (ev) {
+    var card = ev.target.closest('[data-ex]');
+    if (!card) return;
+    openEdit(Number(card.getAttribute('data-ex')));
+  });
+
+  $('btnSetDone').addEventListener('click', function () { completeSet(); });
+  $('btnSkipEx').addEventListener('click', function () { skipExercise(); });
+  $('btnJump').addEventListener('click', function () { openJump(); });
+  $('btnEnd').addEventListener('click', function () {
+    if (!st) return;
+    askConfirm('운동을 끝낼까요?', '지금까지 한 세트는 기록에 저장됩니다.', '종료', function () { finishWorkout(true); });
+  });
+
+  $('btnRestSkip').addEventListener('click', function () { endRest(false); });
+
+  $('restLayer').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-adj]');
+    if (!b) return;
+    adjustRest(Number(b.getAttribute('data-adj')));
+  });
+
+  $('btnAgain').addEventListener('click', function () { startWorkout(); });
+  $('btnHome').addEventListener('click', function () { goHome(); });
+
+  $('jumpList').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-jump]');
+    if (!b) return;
+    jumpTo(Number(b.getAttribute('data-jump')));
+  });
+
+  // edit sheet
+  $('editSheet').querySelectorAll('[data-step]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var d = Number(b.getAttribute('data-step'));
+      draftSets = clamp(draftSets + d, 1, 8);
+      renderEditUI();
+      playClick();
+    });
+  });
+  $('restSeg').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-rest]');
+    if (!b) return;
+    draftRest = Number(b.getAttribute('data-rest'));
+    renderEditUI();
+    playClick();
+  });
+  $('btnSaveEdit').addEventListener('click', function () {
+    if (editIndex > -1) {
+      routine[editIndex].sets = draftSets;
+      routine[editIndex].rest = draftRest;
+      saveRoutine();
+      renderHome();
+      showToast(routine[editIndex].name + ' · ' + draftSets + '세트 / 휴식 ' + draftRest + '초');
+    }
+    closeWrap($('editSheet'));
+  });
+
+  // close buttons + backdrop
+  document.querySelectorAll('[data-close]').forEach(function (b) {
+    b.addEventListener('click', function () { closeWrap($(b.getAttribute('data-close'))); });
+  });
+  ['editSheet', 'jumpSheet', 'modal'].forEach(function (id) {
+    var el = $(id);
+    el.addEventListener('click', function (ev) { if (ev.target === el) closeWrap(el); });
+  });
+
+  $('modalCancel').addEventListener('click', function () { confirmCb = null; closeWrap($('modal')); });
+  $('modalOk').addEventListener('click', function () {
+    var cb = confirmCb;
+    confirmCb = null;
+    closeWrap($('modal'));
+    if (cb) cb();
+  });
+
+  // keyboard: space = main action (PC)
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== ' ' && ev.code !== 'Space') return;
+    if (wrapStack.length) { ev.preventDefault(); closeTop(); return; }
+    var active = document.activeElement;
+    if (active && active.tagName === 'BUTTON' && active.id !== 'btnSetDone' && active.id !== 'btnRestSkip') return;
+    if (!st || !st.active) return;
+    ev.preventDefault();
+    if (st.resting) endRest(false);
+    else completeSet();
+  });
+
+  // keep timers honest when returning to the tab
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && st && st.active) {
+      requestWakeLock();
+      tick();
+    }
+  });
+
+  window.addEventListener('beforeunload', function (ev) {
+    if (st && st.active && st.totalDone > 0) { ev.preventDefault(); ev.returnValue = ''; }
+  });
+
+  /* ---------------- init ---------------- */
+  renderMute();
+  renderHome();
+  document.title = '상체 홈트 타이머';
+})();
+</script>
+</body>
+</html>
